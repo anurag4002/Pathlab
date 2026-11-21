@@ -816,10 +816,30 @@ async function getReportForEntry(req, res, next) {
         ? TestPanel.find({ _id: { $in: panelIds } }).populate('tests', 'name').populate('category', 'name createdAt').lean()
         : Promise.resolve([])
     ]);
+    // Package tests: the panels a package fully contains are entered (and
+    // printed) as those panels; the rest as if billed one by one.
+    const viaPackage = await require('../services/reportPrintSections')
+      .packagePanels(packages.flatMap((pkg) => (pkg.includedTests || []).map((t) => String(t._id || t))));
+    // Tests of a panel billed directly come from that panel below.
+    const directPanelTests = new Set(panels.flatMap((panel) => (panel.tests || []).map((t) => String(t._id || t))));
+    const packagePanelDone = new Set();
     packages.forEach((pkg) => {
+      const names = new Map((pkg.includedTests || []).map((t) => [String(t._id), t.name]));
       (pkg.includedTests || []).forEach((t) => {
-        // Package tests are entered and printed as if billed one by one.
-        allTests.push({ type: 'Test', itemId: t._id, name: t.name, packageName: pkg.name, sectionKey: `test:${t._id}` });
+        const id = String(t._id);
+        if (directPanelTests.has(id)) return;
+        const panel = viaPackage.get(id);
+        if (!panel) {
+          allTests.push({ type: 'Test', itemId: t._id, name: t.name, packageName: pkg.name, sectionKey: `test:${t._id}` });
+          return;
+        }
+        // The whole panel once, in the panel's own row order.
+        if (packagePanelDone.has(String(panel._id))) return;
+        packagePanelDone.add(String(panel._id));
+        [...new Set((panel.tests || []).map(String))].forEach((memberId) => {
+          allTests.push({ type: 'Test', itemId: memberId, name: names.get(memberId) || '', packageName: pkg.name, panelName: panel.name,
+            sectionKey: `panel:${panel._id}`, sectionCategory: panel.category || null, sectionRank: panel.displayOrder ?? null });
+        });
       });
     });
     panels.forEach((panel) => {

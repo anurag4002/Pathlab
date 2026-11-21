@@ -4,6 +4,27 @@ const TestPanel = require('../models/TestPanel');
 const TestPackage = require('../models/TestPackage');
 const { isInhouseItem, isOutsourceItem } = require('../utils/billItemModality');
 
+// A package is a price bundle of single tests. Where it holds every test of a
+// panel (all 14 CBC tests, all 11 LFT tests ...), those tests print as that
+// panel - one table under the panel's title - exactly as when the panel is
+// billed. Larger panels go first, so a panel inside another (Bilirubin inside
+// LFT) does not split it. Remaining tests print as if billed on their own.
+// Returns Map testId -> panel (category populated).
+async function packagePanels(packageTestIds) {
+  const wanted = new Set((packageTestIds || []).map(String));
+  if (!wanted.size) return new Map();
+  const panels = await TestPanel.find({ tests: { $in: [...wanted] } }).populate('category', 'name createdAt').lean();
+  const assigned = new Map();
+  const full = panels.filter(panel => (panel.tests || []).length && panel.tests.every(id => wanted.has(String(id))))
+    .sort((a, b) => b.tests.length - a.tests.length || (a.displayOrder ?? Infinity) - (b.displayOrder ?? Infinity) || String(a.name).localeCompare(String(b.name)));
+  for (const panel of full) {
+    const ids = [...new Set(panel.tests.map(String))];
+    if (ids.some(id => assigned.has(id))) continue;
+    ids.forEach(id => assigned.set(id, panel));
+  }
+  return assigned;
+}
+
 // Keep the billed clinical panel together instead of giving every CBC
 // measurement its own page. Standalone catalog tests form their own sections.
 async function loadReportPrintTests(report) {
@@ -22,11 +43,13 @@ async function loadReportPrintTests(report) {
     packageIds.length ? TestPackage.find({ _id: { $in: packageIds } }).lean() : []
   ]);
   const membership = new Map();
-  // A package is a price bundle, not a report section: its tests print exactly
-  // as if each was billed on its own (CBC under Haematology, LFT and KFT under
-  // Biochemistry, each with its own interpretation). Only panels group rows.
   const packageTestIds = packages.flatMap(record => (record.includedTests || []).map(String));
-  for (const item of panels.map(record => ({ record, type: 'panel', children: record.tests }))) {
+  // Panels a billed package fully contains print as those panels (see above);
+  // a panel billed directly keeps priority over the same panel via a package.
+  const viaPackage = await packagePanels(packageTestIds);
+  const packagePanelList = [...new Map([...viaPackage.values()].map(panel => [String(panel._id), panel])).values()]
+    .filter(panel => !panels.some(billed => String(billed._id) === String(panel._id)));
+  for (const item of [...panels, ...packagePanelList].map(record => ({ record, type: 'panel', children: record.tests }))) {
     // reportSectionOrder keeps rows in the panel's defined order (as printed
     // by the reference sheet) rather than the order results were entered.
     (item.children || []).forEach((id, index) => (membership.get(String(id))?.reportSectionKey === `${item.type}:${item.record._id}`) || membership.set(String(id), {
@@ -93,4 +116,4 @@ async function reportInterpretationTargets(report) {
   return targets;
 }
 
-module.exports = { loadReportPrintTests, reportInterpretationSections, reportInterpretationTargets };
+module.exports = { packagePanels, loadReportPrintTests, reportInterpretationSections, reportInterpretationTargets };
