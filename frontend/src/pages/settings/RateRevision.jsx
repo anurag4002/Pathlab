@@ -21,7 +21,8 @@ const RateRevision = () => {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const { can } = usePermissions();
-  const canRates = can('rates') || can('settings');
+  // Same rule as the server's price routes (Admin, or Employee with test setup).
+  const canRates = can('testSetup');
 
   const fetchTests = async () => {
     setLoading(true);

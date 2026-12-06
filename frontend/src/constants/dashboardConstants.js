@@ -18,7 +18,8 @@ export const QUICK_ACTIONS = [
     path: '/lab/tests',
     icon: 'PlusCircle',
     description: 'Open test configuration',
-    roles: ['Admin']
+    roles: ['Admin', 'Employee'],
+    permission: 'testSetup'
   },
   {
     label: 'Enter Results',

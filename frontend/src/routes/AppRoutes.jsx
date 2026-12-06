@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from './ProtectedRoute';
 import RoleRoute from './RoleRoute';
 import StaffRoute from './StaffRoute';
+import TestSetupRoute from './TestSetupRoute';
 import AppLayout from '../components/layout/AppLayout';
 
 // Public Landing Page
@@ -158,17 +159,21 @@ const AppRoutes = () => {
         <Route element={<RoleRoute allowedRoles={['Admin']} />}>
           <Route path="/lab/verification" element={<ResultVerification />} />
         </Route>
-        <Route path="/lab/tests" element={<TestDatabase />} />
-        <Route path="/lab/normal-ranges" element={<NormalRanges />} />
-        <Route path="/lab/packages" element={<TestPackages />} />
-        <Route path="/lab/panels" element={<TestPanels />} />
-        <Route path="/lab/categories" element={<TestCategories />} />
+        {/* Test setup: Admin, or Employee with the testSetup permission */}
+        <Route element={<TestSetupRoute />}>
+          <Route path="/lab/tests" element={<TestDatabase />} />
+          <Route path="/lab/normal-ranges" element={<NormalRanges />} />
+          <Route path="/lab/packages" element={<TestPackages />} />
+          <Route path="/lab/panels" element={<TestPanels />} />
+          <Route path="/lab/categories" element={<TestCategories />} />
+          <Route path="/lab/rates" element={<RateList />} />
+          <Route path="/settings/rate-revision" element={<RateRevision />} />
+        </Route>
         <Route path="/lab/interpretations" element={<Interpretations />} />
         <Route path="/lab/counts" element={<TestCounts />} />
         <Route element={<RoleRoute allowedRoles={['Admin', 'Employee']} />}>
           <Route path="/lab/analysis" element={<TestAnalysis />} />
         </Route>
-        <Route path="/lab/rates" element={<RateList />} />
 
         {/* Business — Admin only, matching the sidebar's Business group roles */}
         <Route element={<RoleRoute allowedRoles={['Admin']} />}>
@@ -203,7 +208,6 @@ const AppRoutes = () => {
           <Route path="/manage/branches" element={<Branches />} />
           <Route path="/manage/doctors" element={<DoctorAccess />} />
           <Route path="/manage/security" element={<BrowserSecurity />} />
-          <Route path="/settings/rate-revision" element={<RateRevision />} />
           <Route path="/settings/signatures" element={<Signatures />} />
           <Route path="/setup/profile" element={<LabProfile />} />
           <Route path="/setup/report-template" element={<ReportTemplate />} />

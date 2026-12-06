@@ -3,6 +3,7 @@ const router = express.Router();
 const testController = require('../controllers/testController');
 const { protect } = require('../middleware/authMiddleware');
 const { authorize } = require('../middleware/roleMiddleware');
+const { requireTestSetup } = require('../middleware/permissionMiddleware');
 
 // Publicly read tests, categories, packages, panels
 router.get('/', testController.getTests);
@@ -12,36 +13,38 @@ router.get('/panels', testController.getPanels);
 router.get('/packages', testController.getPackages);
 router.get('/interpretations', testController.getInterpretations);
 
-// Require admin rights to modify test definitions
+// Test setup (tests, ranges, prices, categories, panels, packages): Admin,
+// or an Employee whose testSetup permission is not switched off.
 router.use(protect);
-router.use(authorize('Admin'));
+const testSetup = requireTestSetup;
+const adminOnly = authorize('Admin');
 
 // Tests CRUD
-router.post('/', testController.createTest);
+router.post('/', testSetup, testController.createTest);
 // Bulk + single rate updates must precede '/:id' so they are not captured as ids
-router.put('/bulk-rate-update', testController.bulkUpdateTestRates);
-router.put('/:id/rate', testController.updateTestRate);
-router.put('/:id', testController.updateTest);
-router.delete('/:id', testController.deleteTest);
+router.put('/bulk-rate-update', testSetup, testController.bulkUpdateTestRates);
+router.put('/:id/rate', testSetup, testController.updateTestRate);
+router.put('/:id', testSetup, testController.updateTest);
+router.delete('/:id', testSetup, testController.deleteTest);
 
 // Categories CRUD
-router.post('/categories', testController.createCategory);
-router.put('/categories/:id', testController.updateCategory);
-router.delete('/categories/:id', testController.deleteCategory);
+router.post('/categories', testSetup, testController.createCategory);
+router.put('/categories/:id', testSetup, testController.updateCategory);
+router.delete('/categories/:id', testSetup, testController.deleteCategory);
 
 // Panels CRUD
-router.post('/panels', testController.createPanel);
-router.put('/panels/:id', testController.updatePanel);
-router.delete('/panels/:id', testController.deletePanel);
+router.post('/panels', testSetup, testController.createPanel);
+router.put('/panels/:id', testSetup, testController.updatePanel);
+router.delete('/panels/:id', testSetup, testController.deletePanel);
 
 // Packages CRUD
-router.post('/packages', testController.createPackage);
-router.put('/packages/:id', testController.updatePackage);
-router.delete('/packages/:id', testController.deletePackage);
+router.post('/packages', testSetup, testController.createPackage);
+router.put('/packages/:id', testSetup, testController.updatePackage);
+router.delete('/packages/:id', testSetup, testController.deletePackage);
 
 // Interpretations CRUD
-router.post('/interpretations', testController.createInterpretation);
-router.put('/interpretations/:id', testController.updateInterpretation);
-router.delete('/interpretations/:id', testController.deleteInterpretation);
+router.post('/interpretations', adminOnly, testController.createInterpretation);
+router.put('/interpretations/:id', adminOnly, testController.updateInterpretation);
+router.delete('/interpretations/:id', adminOnly, testController.deleteInterpretation);
 
 module.exports = router;

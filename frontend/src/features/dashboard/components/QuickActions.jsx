@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { QUICK_ACTIONS } from '../../../constants/dashboardConstants';
 import useAuth from '../../../hooks/useAuth';
+import { hasNavPermission } from '../../../utils/permissions';
 import '../Dashboard.css';
 
 const ICON_MAP = {
@@ -34,7 +35,7 @@ const QuickActions = ({ compact = false }) => {
   const navigate = useNavigate();
 
   const userActions = QUICK_ACTIONS.filter(
-    (action) => !action.roles || action.roles.includes(user?.role)
+    (action) => (!action.roles || action.roles.includes(user?.role)) && hasNavPermission(user, action.permission)
   );
 
   if (compact) {

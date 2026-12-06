@@ -66,16 +66,16 @@ export const SIDEBAR_NAV_ITEMS = [
     icon: 'FlaskConical',
     roles: ['Admin', 'Employee', 'Doctor'],
     children: [
-      { title: 'Test Database', v2Title: 'Tests', path: '/lab/tests', roles: ['Admin'] },
-      { title: 'Normal Ranges', v2Title: 'Normal ranges', path: '/lab/normal-ranges', roles: ['Admin'] },
-      { title: 'Test Packages', v2Title: 'Packages', path: '/lab/packages', roles: ['Admin'] },
-      { title: 'Rate Revision', v2Title: 'Change prices', path: '/settings/rate-revision', roles: ['Admin'] },
-      { title: 'Test Panels', v2Title: 'Panels', path: '/lab/panels', roles: ['Admin'] },
-      { title: 'Test Categories', v2Title: 'Categories', path: '/lab/categories', roles: ['Admin'] },
+      { title: 'Test Database', v2Title: 'Tests', path: '/lab/tests', roles: ['Admin', 'Employee'], permission: 'testSetup' },
+      { title: 'Normal Ranges', v2Title: 'Normal ranges', path: '/lab/normal-ranges', roles: ['Admin', 'Employee'], permission: 'testSetup' },
+      { title: 'Test Packages', v2Title: 'Packages', path: '/lab/packages', roles: ['Admin', 'Employee'], permission: 'testSetup' },
+      { title: 'Rate Revision', v2Title: 'Change prices', path: '/settings/rate-revision', roles: ['Admin', 'Employee'], permission: 'testSetup' },
+      { title: 'Test Panels', v2Title: 'Panels', path: '/lab/panels', roles: ['Admin', 'Employee'], permission: 'testSetup' },
+      { title: 'Test Categories', v2Title: 'Categories', path: '/lab/categories', roles: ['Admin', 'Employee'], permission: 'testSetup' },
       { title: 'Interpretations', path: '/lab/interpretations', roles: ['Admin', 'Employee'] },
       { title: 'Test Counts', v2Title: 'Test counts', path: '/lab/counts' },
       { title: 'Test Analysis', v2Title: 'Test analysis', path: '/lab/analysis', roles: ['Admin', 'Employee'] },
-      { title: 'Rate List', v2Title: 'Rate list', path: '/lab/rates', roles: ['Admin'] }
+      { title: 'Rate List', v2Title: 'Rate list', path: '/lab/rates', roles: ['Admin', 'Employee'], permission: 'testSetup' }
     ]
   },
   {

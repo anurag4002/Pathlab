@@ -17,6 +17,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import useAuth from '../../hooks/useAuth';
+import { hasNavPermission } from '../../utils/permissions';
 import { SIDEBAR_NAV_ITEMS } from '../../constants/navigationConstants';
 import { Receipt, FileText, ClipboardCheck, ShieldCheck, Users, Wallet } from 'lucide-react';
 import { useUiVersion } from '../../utils/uiVersion';
@@ -97,6 +98,7 @@ const Sidebar = ({ collapsed = false, variant = 'desktop' }) => {
   };
 
   const hasAccess = (item) => {
+    if (!hasNavPermission(user, item.permission)) return false;
     if (!item.roles || item.roles.length === 0) return true;
     return user && item.roles.includes(user.role);
   };

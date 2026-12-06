@@ -109,7 +109,7 @@ const canUseFinanceExport = (user) => {
   // An empty legacy permission map retains the backend's allow behavior; an
   // explicit matrix must grant the finance capability.
   const permissions = normalizePermissions(user.permissions);
-  if (Object.keys(permissions).length === 0) return true;
+  if (Object.keys(permissions).filter((key) => key !== 'testSetup').length === 0) return true;
   return permissions.finance === true;
 };
 

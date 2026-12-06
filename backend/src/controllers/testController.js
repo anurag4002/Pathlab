@@ -30,6 +30,14 @@ const sanitizeTestPayload = (body = {}) => {
   return out;
 };
 
+// Who changed what in the catalog, for the Activities log. Never blocks the save.
+const logCatalog = async (req, action, description) => {
+  try {
+    await Activity.create({ user: req.user?._id || null, action, module: 'Lab', description });
+  } catch (error) { /* logging must not fail the edit */ }
+};
+const money = (value) => (value === undefined || value === null || value === '' ? '' : ` at Rs ${Number(value)}`);
+
 // Categories
 const getCategories = async (req, res, next) => {
   try {
@@ -46,6 +54,7 @@ const createCategory = async (req, res, next) => {
     if (!name) return errorResponse(res, 'Category name is required', 400);
 
     const category = await testService.createCategory({ name, description });
+    await logCatalog(req, 'Create Category', `Created test category ${category.name}.`);
     return successResponse(res, 'Category created successfully', category, 201);
   } catch (error) {
     next(error);
@@ -57,6 +66,7 @@ const updateCategory = async (req, res, next) => {
     const { id } = req.params;
     const category = await testService.updateCategory(id, req.body);
     if (!category) return errorResponse(res, 'Category not found', 404);
+    await logCatalog(req, 'Update Category', `Updated test category ${category.name}.`);
     return successResponse(res, 'Category updated successfully', category);
   } catch (error) {
     next(error);
@@ -68,6 +78,7 @@ const deleteCategory = async (req, res, next) => {
     const { id } = req.params;
     const category = await testService.deleteCategory(id);
     if (!category) return errorResponse(res, 'Category not found', 404);
+    await logCatalog(req, 'Delete Category', `Deleted test category ${category.name}.`);
     return successResponse(res, 'Category deleted successfully');
   } catch (error) {
     next(error);
@@ -151,7 +162,7 @@ const updateTest = async (req, res, next) => {
       user: req.user._id,
       action: 'Update Test',
       module: 'Lab',
-      description: `Updated laboratory test ${test.name} (${test.code}).`
+      description: `Updated laboratory test ${test.name} (${test.code}).${payload.price !== undefined && payload.price !== null && Number(payload.price) !== Number(current.price) ? ` Price ${Number(current.price) || 0} -> ${Number(payload.price)}.` : ''}`
     });
 
     return successResponse(res, 'Test updated successfully', test);
@@ -197,6 +208,7 @@ const createPanel = async (req, res, next) => {
       return errorResponse(res, 'Name, tests list, and price are required', 400);
     }
     const panel = await testService.createPanel({ name, tests, price, description, status });
+    await logCatalog(req, 'Create Panel', `Created panel ${panel.name}${money(panel.price)}.`);
     return successResponse(res, 'Panel created successfully', panel, 201);
   } catch (error) {
     next(error);
@@ -208,6 +220,7 @@ const updatePanel = async (req, res, next) => {
     const { id } = req.params;
     const panel = await testService.updatePanel(id, req.body);
     if (!panel) return errorResponse(res, 'Panel not found', 404);
+    await logCatalog(req, 'Update Panel', `Updated panel ${panel.name}${money(panel.price)}.`);
     return successResponse(res, 'Panel updated successfully', panel);
   } catch (error) {
     next(error);
@@ -219,6 +232,7 @@ const deletePanel = async (req, res, next) => {
     const { id } = req.params;
     const panel = await testService.deletePanel(id);
     if (!panel) return errorResponse(res, 'Panel not found', 404);
+    await logCatalog(req, 'Delete Panel', `Deleted panel ${panel.name}.`);
     return successResponse(res, 'Panel deleted successfully');
   } catch (error) {
     next(error);
@@ -242,6 +256,7 @@ const createPackage = async (req, res, next) => {
       return errorResponse(res, 'Name, price, and included tests list are required', 400);
     }
     const pkg = await testService.createPackage({ name, price, gender, includedTests, description, status });
+    await logCatalog(req, 'Create Package', `Created package ${pkg.name}${money(pkg.price)}.`);
     return successResponse(res, 'Package created successfully', pkg, 201);
   } catch (error) {
     next(error);
@@ -253,6 +268,7 @@ const updatePackage = async (req, res, next) => {
     const { id } = req.params;
     const pkg = await testService.updatePackage(id, req.body);
     if (!pkg) return errorResponse(res, 'Package not found', 404);
+    await logCatalog(req, 'Update Package', `Updated package ${pkg.name}${money(pkg.price)}.`);
     return successResponse(res, 'Package updated successfully', pkg);
   } catch (error) {
     next(error);
@@ -264,6 +280,7 @@ const deletePackage = async (req, res, next) => {
     const { id } = req.params;
     const pkg = await testService.deletePackage(id);
     if (!pkg) return errorResponse(res, 'Package not found', 404);
+    await logCatalog(req, 'Delete Package', `Deleted package ${pkg.name}.`);
     return successResponse(res, 'Package deleted successfully');
   } catch (error) {
     next(error);

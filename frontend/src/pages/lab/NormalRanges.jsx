@@ -3,6 +3,7 @@ import useStickyState from '../../utils/useStickyState';
 import { AlertTriangle, CheckCircle2, Edit2, RefreshCw } from 'lucide-react';
 import { getTests, getCategories, updateTest } from '../../services/testService';
 import useAuth from '../../hooks/useAuth';
+import { canManageTestSetup } from '../../utils/permissions';
 import useDebounce from '../../hooks/useDebounce';
 import {
   PageHeader,
@@ -122,9 +123,9 @@ const formatNumericRange = (low, high) => {
 
 const NormalRanges = () => {
   const isV2 = useUiVersion() === 'v2';
-  const { hasRole } = useAuth();
-  // Backend restricts test updates (and therefore range edits) to Admin.
-  const canEdit = hasRole(['Admin']);
+  const { user } = useAuth();
+  // Same rule as the server's test updates: Admin, or Employee with test setup.
+  const canEdit = canManageTestSetup(user);
 
   // Server-backed list state
   const [tests, setTests] = useState([]);

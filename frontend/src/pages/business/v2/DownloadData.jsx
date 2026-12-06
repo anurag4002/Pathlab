@@ -25,7 +25,7 @@ const canExportFor = (user) => {
   if (isAdmin(user)) return true;
   if (!user) return false;
   const permissions = normalizePermissions(user.permissions);
-  if (Object.keys(permissions).length === 0) return true;
+  if (Object.keys(permissions).filter((key) => key !== 'testSetup').length === 0) return true;
   return permissions.finance === true;
 };
 

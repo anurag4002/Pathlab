@@ -27,14 +27,23 @@ const PERM_META = {
   finance: 'Expenses, dues and business ledgers',
   settings: 'Lab configuration, TAT and signatures',
   patients: 'Patient registry and case history',
-  delivery: 'Messages, templates and notifications'
+  delivery: 'Messages, templates and notifications',
+  testSetup: 'Tests, normal ranges, packages, panels, categories and prices'
 };
+
+const PERM_TITLE = { testSetup: 'Test setup' };
+
+// testSetup is on unless explicitly false (staff saved before it existed keep
+// it), so switching it off stores false instead of removing the key.
+const DEFAULT_ON = ['testSetup'];
+const isOn = (map, k) => (DEFAULT_ON.includes(k) ? map[k] !== false : !!map[k]);
 
 const PermissionMatrix = ({ value, onChange, disabledReason }) => {
   const map = permsToMap(value);
   const toggle = (k) => {
     const next = { ...map };
-    if (next[k]) delete next[k];
+    if (DEFAULT_ON.includes(k)) next[k] = !isOn(map, k);
+    else if (next[k]) delete next[k];
     else next[k] = true;
     onChange(next);
   };
@@ -44,7 +53,9 @@ const PermissionMatrix = ({ value, onChange, disabledReason }) => {
       PERMISSION_KEYS.forEach((k) => { next[k] = true; });
       onChange(next);
     } else {
-      onChange({});
+      const next = {};
+      DEFAULT_ON.forEach((k) => { next[k] = false; });
+      onChange(next);
     }
   };
 
@@ -60,10 +71,10 @@ const PermissionMatrix = ({ value, onChange, disabledReason }) => {
       {disabledReason && <p className="emp-form-hint" style={{ marginBottom: '12px' }}>{disabledReason}</p>}
       <div className="perm-grid">
         {PERMISSION_KEYS.map((k) => (
-          <label key={k} className={`perm-card ${map[k] ? 'on' : ''}`}>
-            <input type="checkbox" checked={!!map[k]} onChange={() => toggle(k)} />
+          <label key={k} className={`perm-card ${isOn(map, k) ? 'on' : ''}`}>
+            <input type="checkbox" checked={isOn(map, k)} onChange={() => toggle(k)} />
             <span>
-              <span className="perm-card-title">{k}</span>
+              <span className="perm-card-title">{PERM_TITLE[k] || k}</span>
               <span className="perm-card-desc" style={{ display: 'block' }}>{PERM_META[k] || ''}</span>
             </span>
           </label>

@@ -25,7 +25,8 @@ export default function RateRevisionV2() {
   const [saving, setSaving] = useState(false);
   const [savingOne, setSavingOne] = useState(null);
   const { can } = usePermissions();
-  const canRates = can('rates') || can('settings');
+  // Same rule as the server's price routes (Admin, or Employee with test setup).
+  const canRates = can('testSetup');
 
   const load = () => {
     setLoading(true);
@@ -85,7 +86,7 @@ export default function RateRevisionV2() {
   return (
     <div className="biz-page">
       <PageHeader title="Rate revision" subtitle="Raise or lower the price of many tests at once. You see every new price before anything is saved." />
-      {!canRates && <div className="biz-error" role="note">You can try out new prices here, but only staff with price permission can save them.</div>}
+      {!canRates && <div className="biz-error" role="note">You can try out new prices here, but only staff with the test setup permission can save them.</div>}
       {error && <div className="biz-error" role="alert">{error}</div>}
       {done && <div className="ls-done" role="status">{done}</div>}
 
