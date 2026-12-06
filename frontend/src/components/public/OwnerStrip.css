@@ -1,6 +1,6 @@
 /* Owner introduction above the landing page header (both looks). */
 .owner-strip {
-  background: linear-gradient(90deg, #0e1726 0%, #1b2a4a 100%);
+  background: #000;
   color: #fff;
   border-bottom: 3px solid #e2262b;
 }
@@ -32,8 +32,8 @@
 .owner-strip-text { min-width: 0; flex: 1 1 auto; }
 .owner-strip-text p { line-height: 1.3; }
 .owner-strip-name { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
-.owner-strip-role { font-size: 0.95rem; font-weight: 600; color: #ffd24a; margin-top: 2px !important; }
-.owner-strip-meta { font-size: 0.88rem; color: rgba(255, 255, 255, 0.85); }
+.owner-strip-role { font-size: 0.95rem; font-weight: 600; color: #fff; margin-top: 2px !important; }
+.owner-strip-meta { font-size: 0.88rem; color: #fff; }
 .owner-strip .owner-strip-phone {
   display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 999px;
   background: rgba(255, 255, 255, 0.12); color: #fff !important; font-size: 0.88rem; font-weight: 600; text-decoration: none;
@@ -45,16 +45,15 @@
   flex: 0 0 auto;
   display: inline-flex; align-items: center; gap: 8px;
   padding: 10px 16px; border-radius: 999px;
-  background: #fff; color: #0e1726 !important; font-weight: 700; font-size: 0.95rem; text-decoration: none;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  background: transparent; border: 1.5px solid #fff; color: #fff !important; font-weight: 700; font-size: 0.95rem; text-decoration: none;
 }
-.owner-strip-location svg { color: #e2262b; }
-.owner-strip a.owner-strip-location:hover { background: #ffd24a; }
+.owner-strip-location svg { color: #fff; }
+.owner-strip a.owner-strip-location:hover { background: rgba(255, 255, 255, 0.14); }
 .owner-strip-venture {
-  border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 12px; padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.06); max-width: 300px;
+  border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 12px; padding: 8px 12px;
+  background: transparent; max-width: 300px;
 }
-.owner-strip-venture-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #ffd24a; font-weight: 700; }
+.owner-strip-venture-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #fff; font-weight: 700; }
 .owner-strip-venture-name { font-size: 0.9rem; font-weight: 700; line-height: 1.25; margin-top: 2px !important; }
 .owner-strip-venture-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .owner-strip .owner-strip-venture-actions a {
@@ -62,7 +61,7 @@
   background: rgba(255, 255, 255, 0.14); color: #fff !important; font-size: 0.82rem; font-weight: 600; text-decoration: none;
 }
 .owner-strip .owner-strip-venture-actions a:hover { background: rgba(255, 255, 255, 0.26); }
-.owner-strip a:focus-visible, .owner-mobile summary:focus-visible { outline: 2px solid #ffd24a; outline-offset: 2px; }
+.owner-strip a:focus-visible, .owner-mobile summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 @media (max-width: 900px) {
   .owner-strip-inner { flex-wrap: wrap; }
@@ -88,7 +87,7 @@
 }
 .owner-mobile-id { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; line-height: 1.2; }
 .owner-mobile-name { font-size: 0.98rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.owner-mobile-role { font-size: 0.76rem; font-weight: 600; color: #ffd24a; }
+.owner-mobile-role { font-size: 0.76rem; font-weight: 600; color: #fff; }
 .owner-mobile-toggle {
   flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px;
   padding: 6px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.12);
@@ -97,7 +96,7 @@
 .owner-mobile-toggle svg { transition: transform 0.2s ease; }
 .owner-mobile[open] .owner-mobile-toggle svg { transform: rotate(180deg); }
 .owner-mobile-panel { padding: 2px 14px 12px; display: grid; gap: 10px; }
-.owner-mobile-meta { font-size: 0.8rem; line-height: 1.4; color: rgba(255, 255, 255, 0.85); }
+.owner-mobile-meta { font-size: 0.8rem; line-height: 1.4; color: #fff; }
 .owner-mobile-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .owner-strip a.owner-mobile-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -105,10 +104,10 @@
   background: rgba(255, 255, 255, 0.12); color: #fff !important;
   font-size: 0.82rem; font-weight: 600; text-decoration: none;
 }
-.owner-strip a.owner-mobile-btn.is-light { background: #fff; color: #0e1726 !important; }
+.owner-strip a.owner-mobile-btn.is-light { background: transparent; border: 1.5px solid #fff; color: #fff !important; }
 .owner-mobile-venture {
   border-top: 1px solid rgba(255, 255, 255, 0.16); padding-top: 10px; display: grid; gap: 6px;
 }
-.owner-mobile-venture-label { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; color: #ffd24a; font-weight: 700; }
+.owner-mobile-venture-label { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; color: #fff; font-weight: 700; }
 .owner-mobile-venture-name { font-size: 0.9rem; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .owner-mobile-toggle svg { transition: none; } }
