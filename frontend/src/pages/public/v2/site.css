@@ -152,6 +152,15 @@
 .pps-status { display: inline-flex; align-items: center; gap: 0.5rem; margin: 1rem 0 0; font-size: 0.95rem; }
 .pps-status i { width: 9px; height: 9px; border-radius: 50%; background: #8e99aa; }
 .pps-status.is-open i { background: #4ade80; box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.18); }
+.pps-lab-photos { margin-top: 2.75rem; }
+.pps-lab-photos-title { margin: 0 0 1rem; color: #fff; font-weight: 600; font-size: 1.05rem; }
+.pps-lab-photos ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.pps-lab-photos figure { margin: 0; }
+.pps-lab-photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; background: #1b2638; }
+.pps-lab-photos figcaption { margin-top: 0.5rem; font-size: 0.88rem; color: #b8c1d1; }
+@media (max-width: 720px) {
+  .pps-lab-photos ul { grid-template-columns: minmax(0, 1fr); }
+}
 .pps-findus-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.75rem; }
 .pps-findus .pps-btn-dark { background: #fff; color: var(--ink) !important; }
 .pps-findus .pps-btn-light { background: transparent; border-color: #3a4760; color: #fff; }

@@ -163,6 +163,13 @@ const FAQ = [
   ['My report says "In progress".', 'It is still being tested or checked by the doctor. Check again later, or call the lab to ask when it will be ready.'],
 ];
 
+// [image, alt text, caption, focus point]
+const LAB_PHOTOS = [
+  ['/lab-front.jpg', 'Pure Path Lab shop front with the blue signboard', 'Shop front, beside the District Hospital', '50% 20%'],
+  ['/lab-lane-sign.jpg', 'Lane with the Pure Path Lab board and the lab entrance', 'Look for the Pure Path Lab board in the lane', '60% 40%'],
+  ['/lab-lane.jpg', 'Lane leading to Pure Path Lab', 'The lane leading to the lab', '50% 35%']
+];
+
 export default function Home() {
   const info = useLabInfo();
   const { hash } = useLocation();
@@ -232,6 +239,20 @@ export default function Home() {
               <div><dt>Sunday</dt><dd>{LAB_PROFILE.operatingHours.sunday}</dd></div>
               <div><dt>Fasting samples</dt><dd>From 7:00 AM, every day</dd></div>
             </dl>
+          </div>
+          {/* Real photos so visitors recognise the shop and the board in the lane. */}
+          <div className="pps-wrap pps-lab-photos">
+            <p className="pps-lab-photos-title">See the lab before you come</p>
+            <ul>
+              {LAB_PHOTOS.map(([src, alt, caption, position]) => (
+                <li key={src}>
+                  <figure>
+                    <img src={src} alt={alt} loading="lazy" decoding="async" style={{ objectPosition: position }} />
+                    <figcaption>{caption}</figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
