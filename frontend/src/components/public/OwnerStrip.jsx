@@ -7,7 +7,7 @@ export default function OwnerStrip() {
   return (
     <section className="owner-strip" aria-label="Founder and Director">
       <div className="owner-strip-inner">
-        <img className="owner-strip-photo" src="/owner-shivam-mishra.jpg" alt="Adv. Shivam Mishra" width="88" height="88" loading="eager" />
+        <img className="owner-strip-photo" src="/owner-shivam-mishra.jpg" alt="Adv. Shivam Mishra" width="80" height="92" loading="eager" />
         <div className="owner-strip-text">
           <p className="owner-strip-name">Adv. Shivam Mishra</p>
           <p className="owner-strip-role">Founder &amp; Director</p>
