@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import useStickyState from '../../utils/useStickyState';
 import { getPanels, createPanel, updatePanel, deletePanel } from '../../services/panelService';
 import { getTests } from '../../services/testService';
+import { getPackages } from '../../services/packageService';
 import formatCurrency from '../../utils/formatCurrency';
 import useClientPagination from '../../hooks/useClientPagination';
 import { Plus, Edit2, Trash2 } from 'lucide-react';
@@ -18,6 +19,7 @@ const STATUS_OPTIONS = [
 
 const TestPanels = () => {
   const [panels, setPanels] = useState([]);
+  const [packages, setPackages] = useState([]);
   const [tests, setTests] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -77,6 +79,7 @@ const TestPanels = () => {
   useEffect(() => {
     fetchPanels();
     fetchTestsList();
+    getPackages().then((res) => { if (res?.success) setPackages(res.data || []); }).catch(() => {});
   }, []);
 
   const handleOpenCreate = () => {
@@ -115,6 +118,21 @@ const TestPanels = () => {
       }
     });
   };
+
+  // Add or remove a whole panel / package's tests at once (e.g. CBC).
+  const setManyTests = (ids, on) => {
+    setFormData((prev) => {
+      const current = prev.tests.map(String);
+      const drop = new Set(ids.map(String));
+      const next = on ? [...new Set([...current, ...drop])] : current.filter((id) => !drop.has(id));
+      return { ...prev, tests: next };
+    });
+  };
+  const idOf = (t) => String(t?._id || t);
+  const pickGroups = [
+    ...panels.filter((p) => p.status !== 'Inactive' && String(p._id) !== String(editingPanel?._id)).map((p) => ({ _id: p._id, kind: 'Panel', name: p.name, price: p.price, testIds: [...new Set((p.tests || []).map(idOf))] })),
+    ...packages.filter((p) => p.status !== 'Inactive').map((p) => ({ _id: p._id, kind: 'Package', name: p.name, price: p.price, testIds: [...new Set((p.includedTests || []).map(idOf))] }))
+  ].filter((g) => g.testIds.length > 0);
 
   const validate = () => {
     const errs = {};
@@ -319,9 +337,19 @@ const TestPanels = () => {
           />
 
           {isV2 ? (
-            <TestChecklist tests={tests} selected={formData.tests} onToggle={handleTestCheckboxChange} error={errors.tests} price={formData.price} />
+            <TestChecklist tests={tests} selected={formData.tests} onToggle={handleTestCheckboxChange} onSetMany={setManyTests} groups={pickGroups} error={errors.tests} price={formData.price} />
           ) : (
           <>
+          <div className="form-group">
+            <label className="form-label" htmlFor="panel-add-group">Add a whole panel or package (e.g. CBC)</label>
+            <select id="panel-add-group" className="form-control" value="" onChange={(e) => {
+              const g = pickGroups.find((x) => `${x.kind}:${x._id}` === e.target.value);
+              if (g) setManyTests(g.testIds, true);
+            }}>
+              <option value="">Choose a panel or package to add its tests...</option>
+              {pickGroups.map((g) => <option key={`${g.kind}:${g._id}`} value={`${g.kind}:${g._id}`}>{g.kind}: {g.name} ({g.testIds.length} tests)</option>)}
+            </select>
+          </div>
           {/* Checklist of tests */}
           <div className="form-group">
             <label className="form-label" style={{ marginBottom: '8px' }}>
@@ -332,7 +360,7 @@ const TestPanels = () => {
                 <label key={test._id} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.825rem', cursor: 'pointer' }}>
                   <input
                     type="checkbox"
-                    checked={formData.tests.includes(test._id)}
+                    checked={formData.tests.map(String).includes(String(test._id))}
                     onChange={() => handleTestCheckboxChange(test._id)}
                   />
                   <span>{test.name} ({test.code})</span>
