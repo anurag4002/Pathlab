@@ -153,8 +153,10 @@
 .pps-status i { width: 9px; height: 9px; border-radius: 50%; background: #8e99aa; }
 .pps-status.is-open i { background: #4ade80; box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.18); }
 .pps-lab-photos { margin-top: 2.75rem; }
+.pps-lab-photos + .pps-lab-photos { margin-top: 2rem; }
 .pps-lab-photos-title { margin: 0 0 1rem; color: #fff; font-weight: 600; font-size: 1.05rem; }
-.pps-lab-photos ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.pps-lab-photos ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 1024px) { .pps-lab-photos ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .pps-lab-photos figure { margin: 0; }
 .pps-lab-photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; background: #1b2638; }
 .pps-lab-photos figcaption { margin-top: 0.5rem; font-size: 0.88rem; color: #b8c1d1; }

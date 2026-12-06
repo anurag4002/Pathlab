@@ -163,11 +163,19 @@ const FAQ = [
   ['My report says "In progress".', 'It is still being tested or checked by the doctor. Check again later, or call the lab to ask when it will be ready.'],
 ];
 
-// [image, alt text, caption, focus point]
-const LAB_PHOTOS = [
-  ['/lab-front.jpg', 'Pure Path Lab shop front with the blue signboard', 'Shop front, beside the District Hospital', '50% 20%'],
-  ['/lab-lane-sign.jpg', 'Lane with the Pure Path Lab board and the lab entrance', 'Look for the Pure Path Lab board in the lane', '60% 40%'],
-  ['/lab-lane.jpg', 'Lane leading to Pure Path Lab', 'The lane leading to the lab', '50% 35%']
+// [image, alt text, caption, focus point], grouped outside / inside.
+const LAB_PHOTO_GROUPS = [
+  ['See the lab before you come', [
+    ['/lab-front.jpg', 'Pure Path Lab shop front with the blue signboard', 'Shop front, beside the District Hospital', '50% 20%'],
+    ['/lab-lane-sign.jpg', 'Lane with the Pure Path Lab board and the lab entrance', 'Look for the Pure Path Lab board in the lane', '60% 40%'],
+    ['/lab-lane.jpg', 'Lane leading to Pure Path Lab', 'The lane leading to the lab', '50% 35%']
+  ]],
+  ['Inside the lab', [
+    ['/lab-inside-reception.jpg', 'Reception counter at Pure Path Lab', 'Reception counter', '50% 50%'],
+    ['/lab-inside-waiting.jpg', 'Waiting area with seating inside Pure Path Lab', 'Waiting area', '50% 55%'],
+    ['/lab-inside-work.jpg', 'Sample work area with analyser, sample fridge and colour-coded waste bins', 'Sample work area', '50% 45%'],
+    ['/lab-inside-machines.jpg', 'Testing room with blood counter, analysers and microscope', 'Testing room with analysers and microscope', '50% 62%']
+  ]]
 ];
 
 export default function Home() {
@@ -241,10 +249,11 @@ export default function Home() {
             </dl>
           </div>
           {/* Real photos so visitors recognise the shop and the board in the lane. */}
-          <div className="pps-wrap pps-lab-photos">
-            <p className="pps-lab-photos-title">See the lab before you come</p>
+          {LAB_PHOTO_GROUPS.map(([title, photos]) => (
+          <div className="pps-wrap pps-lab-photos" key={title} style={{ '--cols': photos.length }}>
+            <p className="pps-lab-photos-title">{title}</p>
             <ul>
-              {LAB_PHOTOS.map(([src, alt, caption, position]) => (
+              {photos.map(([src, alt, caption, position]) => (
                 <li key={src}>
                   <figure>
                     <img src={src} alt={alt} loading="lazy" decoding="async" style={{ objectPosition: position }} />
@@ -254,6 +263,7 @@ export default function Home() {
               ))}
             </ul>
           </div>
+          ))}
         </section>
 
         <section className="pps-section pps-faq" aria-labelledby="faq-title">
