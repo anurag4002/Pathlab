@@ -7,6 +7,7 @@ import { SiteActionBar, SiteFooter, SiteHeader } from '../../../components/publi
 import SpecimenLabel from '../../../components/public/site/SpecimenLabel';
 import useLabInfo, { openStatus } from '../../../components/public/site/useLabInfo';
 import './site.css';
+import OwnerStrip from '../../../components/public/OwnerStrip';
 
 const rupees = (v) => (Number.isFinite(Number(v)) ? `₹${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 0 })}` : 'Ask the lab');
 // The price list is remembered in this browser, so a repeat visit shows it at
@@ -175,6 +176,7 @@ export default function Home() {
 
   return (
     <div className="pps">
+      <OwnerStrip />
       <SiteHeader />
       <main id="site-main">
         <section className="pps-hero">

@@ -6,6 +6,7 @@ import { getTests } from '../../services/testService';
 import { getPackages } from '../../services/packageService';
 import { LAB_PHONE_LINK, PublicFooter, PublicHeader } from '../../components/public/PublicLayout';
 import './LandingPage.css';
+import OwnerStrip from '../../components/public/OwnerStrip';
 import Home from './v2/Home';
 
 const money = value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(Number(value));
@@ -73,6 +74,7 @@ function ClassicLandingPage() {
   const matches = catalog[kind].filter(item => `${item.name} ${item.code || ''} ${item.category?.name || ''}`.toLowerCase().includes(query.trim().toLowerCase()));
   const changeKind = value => { setKind(value); setQuery(''); setLimit(6); };
   return <div className="public-site home-page">
+    <OwnerStrip />
     <PublicHeader />
     <main id="public-main">
       <section className="home-hero">
