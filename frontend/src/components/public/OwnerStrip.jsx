@@ -1,46 +1,80 @@
 import React from 'react';
-import { MapPin, Navigation, Phone } from 'lucide-react';
+import { ChevronDown, MapPin, Navigation, Phone } from 'lucide-react';
 import './OwnerStrip.css';
 
 // Owner's introduction at the very top of the landing page. It scrolls away
 // with the page; the site header below it then stays pinned as usual.
+// Wide screens show everything in one row. Phones show a slim bar with a
+// "Details" button, so the lab's own header is not pushed far down.
+const OWNER = 'Adv. Shivam Mishra';
+const ROLE = 'Founder & Director';
+const PROFESSION = 'Civil & Taxation Advocate';
+const QUALIFICATIONS = 'B.A, LLB, M.A (Psychology)';
+const OWNER_PHONE = '7703021000';
 const CHAMBER_MAP = 'https://share.google/U6nJVcSGOPTsuaoNI';
+const VENTURE = 'KINGS CLUB, RESTAURANT AND GUEST HOUSE';
+const VENTURE_PHONE = '8887945174';
 const VENTURE_MAP = 'https://maps.app.goo.gl/Ds2coXHspzj1kb4T8';
+
+const Photo = ({ className, size }) => (
+  <img className={className} src="/owner-shivam-mishra.jpg" alt={OWNER} width={size[0]} height={size[1]} loading="eager" />
+);
 
 export default function OwnerStrip() {
   return (
-    <section className="owner-strip" aria-label="Founder and Director">
-      <div className="owner-strip-inner">
-        <img className="owner-strip-photo" src="/owner-shivam-mishra.jpg" alt="Adv. Shivam Mishra" width="80" height="92" loading="eager" />
+    <section className="owner-strip" aria-label={`${OWNER}, ${ROLE}`}>
+      {/* Wide screens */}
+      <div className="owner-strip-inner owner-strip-wide">
+        <Photo className="owner-strip-photo" size={[80, 92]} />
         <div className="owner-strip-text">
-          <p className="owner-strip-name">Adv. Shivam Mishra</p>
-          <p className="owner-strip-role">Founder &amp; Director</p>
-          <p className="owner-strip-meta">Civil &amp; Taxation Advocate</p>
-          <p className="owner-strip-meta">B.A, LLB, M.A (Psychology)</p>
-          <div className="owner-strip-contact">
-            <a className="owner-strip-phone" href="tel:+917703021000" aria-label="Call Adv. Shivam Mishra on 7703021000">Mob: 7703021000</a>
-            {/* Phones only: chamber link sits beside the number to keep the strip short. */}
-            <a className="owner-strip-location owner-strip-location-inline" href={CHAMBER_MAP} target="_blank" rel="noopener noreferrer" aria-label="Open Adv. Shivam Mishra's chamber location in Google Maps">
-              <MapPin size={14} aria-hidden="true" />
-              <span>Chamber location</span>
-            </a>
-          </div>
+          <p className="owner-strip-name">{OWNER}</p>
+          <p className="owner-strip-role">{ROLE}</p>
+          <p className="owner-strip-meta">{PROFESSION}</p>
+          <p className="owner-strip-meta">{QUALIFICATIONS}</p>
+          <a className="owner-strip-phone" href={`tel:+91${OWNER_PHONE}`} aria-label={`Call ${OWNER} on ${OWNER_PHONE}`}>Mob: {OWNER_PHONE}</a>
         </div>
-        {/* Right side on wide screens; stacked full-width rows on phones. */}
         <div className="owner-strip-side">
-          <a className="owner-strip-location owner-strip-location-side" href={CHAMBER_MAP} target="_blank" rel="noopener noreferrer" aria-label="Open Adv. Shivam Mishra's chamber location in Google Maps">
+          <a className="owner-strip-location" href={CHAMBER_MAP} target="_blank" rel="noopener noreferrer" aria-label={`Open ${OWNER}'s chamber location in Google Maps`}>
             <MapPin size={18} aria-hidden="true" />
             <span>Chamber location</span>
           </a>
           <div className="owner-strip-venture">
-            <p className="owner-strip-venture-name"><span className="owner-strip-venture-label">Other venture</span> KINGS CLUB, RESTAURANT AND GUEST HOUSE</p>
+            <p className="owner-strip-venture-label">Other venture</p>
+            <p className="owner-strip-venture-name">{VENTURE}</p>
             <div className="owner-strip-venture-actions">
-              <a href="tel:+918887945174" aria-label="Call Kings Club, Restaurant and Guest House on 8887945174"><Phone size={14} aria-hidden="true" /> 8887945174</a>
+              <a href={`tel:+91${VENTURE_PHONE}`} aria-label={`Call Kings Club, Restaurant and Guest House on ${VENTURE_PHONE}`}><Phone size={14} aria-hidden="true" /> {VENTURE_PHONE}</a>
               <a href={VENTURE_MAP} target="_blank" rel="noopener noreferrer" aria-label="Directions to Kings Club, Restaurant and Guest House in Google Maps"><Navigation size={14} aria-hidden="true" /> Directions</a>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Phones: slim bar, details on tap */}
+      <details className="owner-mobile">
+        <summary className="owner-mobile-bar">
+          <Photo className="owner-mobile-photo" size={[40, 46]} />
+          <span className="owner-mobile-id">
+            <span className="owner-mobile-name">{OWNER}</span>
+            <span className="owner-mobile-role">{ROLE}</span>
+          </span>
+          <span className="owner-mobile-toggle">Details <ChevronDown size={15} aria-hidden="true" /></span>
+        </summary>
+        <div className="owner-mobile-panel">
+          <p className="owner-mobile-meta">{PROFESSION}<br />{QUALIFICATIONS}</p>
+          <div className="owner-mobile-actions">
+            <a className="owner-mobile-btn is-light" href={`tel:+91${OWNER_PHONE}`} aria-label={`Call ${OWNER} on ${OWNER_PHONE}`}><Phone size={15} aria-hidden="true" /> {OWNER_PHONE}</a>
+            <a className="owner-mobile-btn" href={CHAMBER_MAP} target="_blank" rel="noopener noreferrer" aria-label={`Open ${OWNER}'s chamber location in Google Maps`}><MapPin size={15} aria-hidden="true" /> Chamber location</a>
+          </div>
+          <div className="owner-mobile-venture">
+            <p className="owner-mobile-venture-label">Other venture</p>
+            <p className="owner-mobile-venture-name">Kings Club, Restaurant &amp; Guest House</p>
+            <div className="owner-mobile-actions">
+              <a className="owner-mobile-btn" href={`tel:+91${VENTURE_PHONE}`} aria-label={`Call Kings Club, Restaurant and Guest House on ${VENTURE_PHONE}`}><Phone size={15} aria-hidden="true" /> {VENTURE_PHONE}</a>
+              <a className="owner-mobile-btn" href={VENTURE_MAP} target="_blank" rel="noopener noreferrer" aria-label="Directions to Kings Club, Restaurant and Guest House in Google Maps"><Navigation size={15} aria-hidden="true" /> Directions</a>
+            </div>
+          </div>
+        </div>
+      </details>
     </section>
   );
 }

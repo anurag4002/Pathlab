@@ -4,6 +4,9 @@
   color: #fff;
   border-bottom: 3px solid #e2262b;
 }
+.owner-strip p { margin: 0; }
+
+/* ---------- Wide screens (tablet and up) ---------- */
 .owner-strip-inner {
   max-width: 1180px;
   margin: 0 auto;
@@ -25,28 +28,31 @@
   background: #fff;
 }
 .owner-strip-text { min-width: 0; flex: 1 1 auto; }
-.owner-strip-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.owner-strip-location-inline { display: none !important; }
-.owner-strip-side {
-  margin-left: auto; flex: 0 1 auto; display: flex; align-items: center; gap: 14px;
+.owner-strip-text p { line-height: 1.3; }
+.owner-strip-name { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+.owner-strip-role { font-size: 0.95rem; font-weight: 600; color: #ffd24a; margin-top: 2px !important; }
+.owner-strip-meta { font-size: 0.88rem; color: rgba(255, 255, 255, 0.85); }
+.owner-strip .owner-strip-phone {
+  display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12); color: #fff !important; font-size: 0.88rem; font-weight: 600; text-decoration: none;
 }
-.owner-strip-location {
+.owner-strip .owner-strip-phone:hover { background: rgba(255, 255, 255, 0.22); }
+
+.owner-strip-side { margin-left: auto; flex: 0 1 auto; display: flex; align-items: center; gap: 14px; }
+.owner-strip a.owner-strip-location {
   flex: 0 0 auto;
   display: inline-flex; align-items: center; gap: 8px;
   padding: 10px 16px; border-radius: 999px;
-  background: #fff; color: #0e1726; font-weight: 700; font-size: 0.95rem; text-decoration: none;
+  background: #fff; color: #0e1726 !important; font-weight: 700; font-size: 0.95rem; text-decoration: none;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
-.owner-strip a.owner-strip-location, .owner-strip a.owner-strip-location span { color: #0e1726 !important; }
 .owner-strip-location svg { color: #e2262b; }
-.owner-strip-location:hover { background: #ffd24a; }
-.owner-strip-location:focus-visible { outline: 2px solid #ffd24a; outline-offset: 3px; }
+.owner-strip a.owner-strip-location:hover { background: #ffd24a; }
 .owner-strip-venture {
   border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 12px; padding: 8px 12px;
   background: rgba(255, 255, 255, 0.06); max-width: 300px;
 }
-.owner-strip-venture p { margin: 0; }
-.owner-strip-venture-label { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #ffd24a; font-weight: 700; }
+.owner-strip-venture-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #ffd24a; font-weight: 700; }
 .owner-strip-venture-name { font-size: 0.9rem; font-weight: 700; line-height: 1.25; margin-top: 2px !important; }
 .owner-strip-venture-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .owner-strip .owner-strip-venture-actions a {
@@ -54,40 +60,52 @@
   background: rgba(255, 255, 255, 0.14); color: #fff !important; font-size: 0.82rem; font-weight: 600; text-decoration: none;
 }
 .owner-strip .owner-strip-venture-actions a:hover { background: rgba(255, 255, 255, 0.26); }
-.owner-strip .owner-strip-venture-actions a:focus-visible { outline: 2px solid #ffd24a; outline-offset: 2px; }
-.owner-strip-text p { margin: 0; line-height: 1.3; }
-.owner-strip-name { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
-.owner-strip-role { font-size: 0.95rem; font-weight: 600; color: #ffd24a; margin-top: 2px !important; }
-.owner-strip-meta { font-size: 0.88rem; color: rgba(255, 255, 255, 0.85); }
-.owner-strip-phone {
-  display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 0.88rem; font-weight: 600; text-decoration: none;
-}
-.owner-strip-phone:hover { background: rgba(255, 255, 255, 0.22); }
-.owner-strip-phone:focus-visible { outline: 2px solid #ffd24a; outline-offset: 2px; }
-/* Phones/tablets: button becomes a full row under the name. */
+.owner-strip a:focus-visible, .owner-mobile summary:focus-visible { outline: 2px solid #ffd24a; outline-offset: 2px; }
+
 @media (max-width: 900px) {
   .owner-strip-inner { flex-wrap: wrap; }
   .owner-strip-side { margin-left: 0; width: 100%; flex-wrap: wrap; }
 }
-/* Phones: one compact block so the page header is not pushed far down. */
+
+/* ---------- Phones: slim bar + "Details" ---------- */
+.owner-mobile { display: none; }
 @media (max-width: 640px) {
-  .owner-strip-inner { padding: 10px 14px; gap: 8px 12px; }
-  .owner-strip-photo { width: 54px; height: 62px; flex-basis: 54px; border-width: 2px; }
-  .owner-strip-name { font-size: 1.02rem; }
-  .owner-strip-role { font-size: 0.78rem; margin-top: 0 !important; }
-  .owner-strip-meta { font-size: 0.72rem; line-height: 1.25; }
-  .owner-strip-phone { margin-top: 3px; padding: 1px 8px; font-size: 0.76rem; }
-  .owner-strip-side { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .owner-strip-location-side { display: none !important; }
-  .owner-strip-location-inline { display: inline-flex !important; margin-top: 3px; padding: 2px 9px; font-size: 0.74rem; gap: 4px; box-shadow: none; }
-  .owner-strip-location-inline svg { width: 12px; height: 12px; }
-  .owner-strip-venture {
-    flex: 1 1 100%; max-width: none; padding: 6px 10px; border-radius: 10px;
-    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
-  }
-  .owner-strip-venture-label { display: inline; font-size: 0.62rem; margin-right: 4px; }
-  .owner-strip-venture-name { flex: 1 1 100%; font-size: 0.76rem; margin-top: 0 !important; }
-  .owner-strip-venture-actions { margin-top: 0; gap: 6px; }
-  .owner-strip .owner-strip-venture-actions a { padding: 3px 9px; font-size: 0.74rem; }
+  .owner-strip-wide { display: none; }
+  .owner-mobile { display: block; }
 }
+.owner-mobile-bar {
+  list-style: none; cursor: pointer;
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 14px;
+}
+.owner-mobile-bar::-webkit-details-marker { display: none; }
+.owner-mobile-photo {
+  width: 40px; height: 46px; flex: 0 0 40px; border-radius: 4px;
+  object-fit: cover; object-position: 50% 15%; border: 2px solid #fff; background: #fff;
+}
+.owner-mobile-id { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; line-height: 1.2; }
+.owner-mobile-name { font-size: 0.98rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.owner-mobile-role { font-size: 0.76rem; font-weight: 600; color: #ffd24a; }
+.owner-mobile-toggle {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px;
+  padding: 6px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.12);
+  font-size: 0.78rem; font-weight: 600;
+}
+.owner-mobile-toggle svg { transition: transform 0.2s ease; }
+.owner-mobile[open] .owner-mobile-toggle svg { transform: rotate(180deg); }
+.owner-mobile-panel { padding: 2px 14px 12px; display: grid; gap: 10px; }
+.owner-mobile-meta { font-size: 0.8rem; line-height: 1.4; color: rgba(255, 255, 255, 0.85); }
+.owner-mobile-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.owner-strip a.owner-mobile-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 38px; padding: 6px 10px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12); color: #fff !important;
+  font-size: 0.82rem; font-weight: 600; text-decoration: none;
+}
+.owner-strip a.owner-mobile-btn.is-light { background: #fff; color: #0e1726 !important; }
+.owner-mobile-venture {
+  border-top: 1px solid rgba(255, 255, 255, 0.16); padding-top: 10px; display: grid; gap: 6px;
+}
+.owner-mobile-venture-label { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; color: #ffd24a; font-weight: 700; }
+.owner-mobile-venture-name { font-size: 0.9rem; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .owner-mobile-toggle svg { transition: none; } }
