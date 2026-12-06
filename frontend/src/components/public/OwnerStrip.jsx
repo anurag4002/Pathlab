@@ -25,7 +25,7 @@ export default function OwnerStrip() {
     <section className="owner-strip" aria-label={`${OWNER}, ${ROLE}`}>
       {/* Wide screens */}
       <div className="owner-strip-inner owner-strip-wide">
-        <Photo className="owner-strip-photo" size={[96, 110]} />
+        <Photo className="owner-strip-photo" size={[118, 135]} />
         <div className="owner-strip-text">
           <p className="owner-strip-name">{OWNER}</p>
           <p className="owner-strip-role">{ROLE}</p>
@@ -52,7 +52,7 @@ export default function OwnerStrip() {
       {/* Phones: slim bar, details on tap */}
       <details className="owner-mobile">
         <summary className="owner-mobile-bar">
-          <Photo className="owner-mobile-photo" size={[48, 55]} />
+          <Photo className="owner-mobile-photo" size={[54, 62]} />
           <span className="owner-mobile-id">
             <span className="owner-mobile-name">{OWNER}</span>
             <span className="owner-mobile-role">{ROLE}</span>

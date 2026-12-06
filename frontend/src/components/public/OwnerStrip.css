@@ -18,9 +18,11 @@
 .owner-strip-photo {
   /* Cut-out portrait (transparent background) standing on the strip's
      bottom edge, so the header colour shows behind him. */
-  width: 96px;
-  height: 110px;
-  flex: 0 0 96px;
+  /* Tall enough that the head reaches the name line. */
+  width: 118px;
+  height: 135px;
+  flex: 0 0 118px;
+  margin-top: -6px;
   align-self: flex-end;
   margin-bottom: -14px;
   object-fit: contain;
@@ -80,7 +82,7 @@
 }
 .owner-mobile-bar::-webkit-details-marker { display: none; }
 .owner-mobile-photo {
-  width: 48px; height: 55px; flex: 0 0 48px; align-self: flex-end; margin-bottom: -8px;
+  width: 54px; height: 62px; flex: 0 0 54px; align-self: flex-end; margin-bottom: -8px; margin-top: -4px;
   object-fit: contain; object-position: 50% 100%;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
 }
