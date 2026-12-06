@@ -25,8 +25,11 @@
   background: #fff;
 }
 .owner-strip-text { min-width: 0; flex: 1 1 auto; }
+.owner-strip-side {
+  margin-left: auto; flex: 0 1 auto; display: flex; align-items: center; gap: 14px;
+}
 .owner-strip-location {
-  margin-left: auto; flex: 0 0 auto; align-self: center;
+  flex: 0 0 auto;
   display: inline-flex; align-items: center; gap: 8px;
   padding: 10px 16px; border-radius: 999px;
   background: #fff; color: #0e1726; font-weight: 700; font-size: 0.95rem; text-decoration: none;
@@ -36,6 +39,20 @@
 .owner-strip-location svg { color: #e2262b; }
 .owner-strip-location:hover { background: #ffd24a; }
 .owner-strip-location:focus-visible { outline: 2px solid #ffd24a; outline-offset: 3px; }
+.owner-strip-venture {
+  border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 12px; padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.06); max-width: 300px;
+}
+.owner-strip-venture p { margin: 0; }
+.owner-strip-venture-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #ffd24a; font-weight: 700; }
+.owner-strip-venture-name { font-size: 0.9rem; font-weight: 700; line-height: 1.25; margin-top: 2px !important; }
+.owner-strip-venture-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.owner-strip .owner-strip-venture-actions a {
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14); color: #fff !important; font-size: 0.82rem; font-weight: 600; text-decoration: none;
+}
+.owner-strip .owner-strip-venture-actions a:hover { background: rgba(255, 255, 255, 0.26); }
+.owner-strip .owner-strip-venture-actions a:focus-visible { outline: 2px solid #ffd24a; outline-offset: 2px; }
 .owner-strip-text p { margin: 0; line-height: 1.3; }
 .owner-strip-name { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
 .owner-strip-role { font-size: 0.95rem; font-weight: 600; color: #ffd24a; margin-top: 2px !important; }
@@ -47,9 +64,15 @@
 .owner-strip-phone:hover { background: rgba(255, 255, 255, 0.22); }
 .owner-strip-phone:focus-visible { outline: 2px solid #ffd24a; outline-offset: 2px; }
 /* Phones/tablets: button becomes a full row under the name. */
-@media (max-width: 640px) {
+@media (max-width: 900px) {
   .owner-strip-inner { flex-wrap: wrap; }
-  .owner-strip-location { margin-left: 0; width: 100%; justify-content: center; padding: 10px 14px; }
+  .owner-strip-side { margin-left: 0; width: 100%; flex-wrap: wrap; }
+}
+@media (max-width: 640px) {
+  .owner-strip-side { flex-direction: column; align-items: stretch; gap: 10px; }
+  .owner-strip-location { width: 100%; justify-content: center; padding: 10px 14px; }
+  .owner-strip-venture { max-width: none; }
+  .owner-strip .owner-strip-venture-actions a { flex: 1 1 0; justify-content: center; padding: 7px 10px; }
 }
 @media (max-width: 480px) {
   .owner-strip-inner { gap: 12px; padding: 12px 16px; }
