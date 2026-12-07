@@ -17,7 +17,7 @@ const VENTURE_PHONE = '8887945174';
 const VENTURE_MAP = 'https://maps.app.goo.gl/Ds2coXHspzj1kb4T8';
 
 const Photo = ({ className, size }) => (
-  <img className={className} src="/owner-shivam-mishra.png" alt={OWNER} width={size[0]} height={size[1]} loading="eager" />
+  <img className={className} src="/owner-shivam-mishra.jpg" alt={OWNER} width={size[0]} height={size[1]} loading="eager" />
 );
 
 export default function OwnerStrip() {
@@ -25,7 +25,7 @@ export default function OwnerStrip() {
     <section className="owner-strip" aria-label={`${OWNER}, ${ROLE}`}>
       {/* Wide screens */}
       <div className="owner-strip-inner owner-strip-wide">
-        <Photo className="owner-strip-photo" size={[118, 135]} />
+        <Photo className="owner-strip-photo" size={[80, 92]} />
         <div className="owner-strip-text">
           <p className="owner-strip-name">{OWNER}</p>
           <p className="owner-strip-role">{ROLE}</p>
@@ -52,7 +52,7 @@ export default function OwnerStrip() {
       {/* Phones: slim bar, details on tap */}
       <details className="owner-mobile">
         <summary className="owner-mobile-bar">
-          <Photo className="owner-mobile-photo" size={[54, 62]} />
+          <Photo className="owner-mobile-photo" size={[40, 46]} />
           <span className="owner-mobile-id">
             <span className="owner-mobile-name">{OWNER}</span>
             <span className="owner-mobile-role">{ROLE}</span>
