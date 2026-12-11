@@ -8,7 +8,7 @@ Pure Path Lab is a full-stack pathology and diagnostic laboratory management app
 
 ## ✨ Highlights
 
-- 👨‍⚕️ Patient Management
+- 👨‍⚕️ Patient Management %
 - 🧾 Billing & Invoice Management
 - 🧪 Laboratory Case Management
 - 📄 Diagnostic Report Management
