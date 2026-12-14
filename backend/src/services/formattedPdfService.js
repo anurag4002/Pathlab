@@ -33,6 +33,8 @@ const NOTE_PADDING_Y = 6;
 const TEST_INDENT = 3;
 // Standalone tests' guidance prints at this share of body size (reference sheet).
 const INLINE_NOTE_SCALE = 0.85;
+// Gap between consecutive single tests that share the column header above.
+const SINGLE_TEST_GAP = 4;
 // The reference sheet groups thousands in results and ranges ("7,800",
 // "4,800 - 10,800"). Only plain numbers of 4+ integer digits are touched.
 const groupThousands = value => String(value ?? '').replace(/(^|[^\d.,])(\d{4,})(?=(?:\.\d+)?(?![\d,]))/g, (_, lead, digits) => lead + digits.replace(/\B(?=(\d{3})+(?!\d))/g, ','));
@@ -383,7 +385,11 @@ function renderDocument(context, requestOptions = {}, kind = 'report') {
     // A title is a string or a list of { text, size } lines (department, then panel).
     const titleLines = (Array.isArray(title) ? title : [{ text: title, size: titleSize }]).filter(line => line.text);
     const titleHeight = titleLines.reduce((sum, line) => sum + lines(line.text, width, true, line.size).length * (line.size + 2) + 3, 0);
-    const showHeader = style.header !== false;
+    // header 'auto': no column header (the test continues the table above
+    // it), unless the table starts on a new page.
+    const autoHeader = style.header === 'auto';
+    let showHeader = style.header !== false && !autoHeader;
+    const startPage = pageIndex();
     const columnHeader = () => draw(headerCells, headerLines, true, 0, 0, Math.max(...headerLines.map(l => l.length)));
     const tableHeader = () => {
       titleLines.forEach(line => heading(line.text, { size: line.size, leading: line.size + 2, gap: 3 }));
@@ -406,7 +412,9 @@ function renderDocument(context, requestOptions = {}, kind = 'report') {
         else if (y + whole + (style.keepMin || 0) > limit && whole + (style.keepMin || 0) <= page) newPage();
       }
     }
-    space((showHeader ? headerHeight : 0) + titleHeight + lineHeight + rowExtra); tableHeader();
+    space((showHeader ? headerHeight : 0) + titleHeight + lineHeight + rowExtra);
+    if (autoHeader && pageIndex() !== startPage) showHeader = true;
+    tableHeader();
     const rowHeight = cells => Math.max(...cells.map((cell, j) => lines(cell.text, widthsFor(cells)[j] - padX * 2 - (cell.indent || 0), cell.bold, size).length)) * lineHeight + rowExtra;
     rows.forEach((cells, index) => {
       // A multi-parameter test (parent row, sub-headings, parameters) moves
@@ -884,10 +892,12 @@ function renderDocument(context, requestOptions = {}, kind = 'report') {
       const inlineStyle = { ...style, noteSize: inlineSize, noteLeading: inlineLeading, noteGap: 0,
         noteHeadingHeight: inlineLeading, noteHeadingAfter: 0, noteHeadingBefore: inlineLeading, noteTitleBefore: inlineLeading,
         notePadTop: 12.5, notePadBottom: 5, noteTopGap: 6.5, noteAfterGap: 6 };
-      // Render units: each panel, and each standalone test, is its own table
-      // with its column header and its guidance under it. Separate tests are
-      // never merged into one table (Urine Cotinine, HbA1c and GGT billed
-      // together print as three tables, not one).
+      // Render units: each panel, and each standalone test, is its own block
+      // with its guidance under it. Separate tests are never merged into one
+      // table (Urine Cotinine, HbA1c and GGT billed together are three
+      // blocks). A single test right after another single test of the same
+      // department (no guidance between, same page) skips the repeated column
+      // header and sits a small gap below it, so reports stay as short.
       const units = [];
       for (const section of ordered) {
         const settings = settingsFor(section.key);
@@ -904,6 +914,12 @@ function renderDocument(context, requestOptions = {}, kind = 'report') {
         if (settings.pageBreakAfter) unit.breakAfter = true;
         if (section.panel || blocks.length || settings.pageBreakAfter) unit.closed = true;
       }
+      const single = unit => unit && !unit.panel && !unit.document;
+      const follows = units.map((unit, index) => {
+        const prev = units[index - 1];
+        return index > 0 && single(unit) && single(prev) && prev.department === unit.department
+          && !prev.blocks.length && !unit.newPage && !prev.breakAfter;
+      });
       let department;
       units.forEach((unit, index) => {
         const isLast = index === units.length - 1;
@@ -949,7 +965,8 @@ function renderDocument(context, requestOptions = {}, kind = 'report') {
         // Never strand a unit: its table and guidance move to the next page
         // together when they would otherwise be cut.
         const keep = unit.split ? {} : { keepTogether: true, ...notesKeep(unit.blocks, noteStyle, reserve) };
-        table(columns, rows, titles, { ...style, ...keep, tableGap: unit.blocks.length && !unit.panel ? 0 : style.tableGap });
+        table(columns, rows, titles, { ...style, ...keep, ...(follows[index] ? { header: 'auto' } : {}),
+          tableGap: unit.blocks.length && !unit.panel ? 0 : follows[index + 1] ? SINGLE_TEST_GAP : style.tableGap });
         drawNotes(unit.blocks, noteStyle, reserve);
         if (isLast) {
           // Report-level "More details" sits above the end-of-report line.

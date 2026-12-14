@@ -121,7 +121,8 @@ test('a package of one panel plus same-department extras prints the extras in th
   const make = (name, code, category) => Test.create({ name, code, price: 0, category: category._id, sampleType: 'Blood' });
   const alp = await make('Alkaline Phosphatase', 'ALPX', bio);
   const alb = await make('Serum Albumin X', 'ALBX', bio);
-  const ggt = await make('Gamma Glutamyl Transferase, GGT', 'GGTX', bio);
+  const ggt = await Test.create({ name: 'Gamma Glutamyl Transferase, GGT', code: 'GGTX', price: 0, category: bio._id, sampleType: 'Blood',
+    interpretation: 'GGT ESSAY', sourceInterpretation: { text: 'GGT ESSAY' } });
   const lft = await TestPanel.create({ name: 'LFT Panel X', price: 0, tests: [alp._id, alb._id] }); // no panel category: its tests decide
   const pkg = await TestPackage.create({ name: 'LFT GGT', price: 0, includedTests: [ggt._id, alp._id, alb._id] });
   const make2 = async (includedTests, name) => {
@@ -140,6 +141,7 @@ test('a package of one panel plus same-department extras prints the extras in th
   assert.ok(at >= 0, 'LFT prints as its panel');
   assert.ok(text.indexOf('ALKALINE PHOSPHATASE') > at && text.indexOf('GAMMA GLUTAMYL TRANSFERASE, GGT') > text.indexOf('SERUM ALBUMIN X'), 'GGT inside the LFT table, after its rows');
   assert.equal((text.match(/TESTVALUEUNITREFERENCE/g) || []).length, 1, 'one table');
+  assert.ok(text.indexOf('GGT ESSAY') > text.indexOf('GAMMA GLUTAMYL TRANSFERASE, GGT'), "GGT's own interpretation still prints under the LFT table");
   const entry = async (r) => { const res = { statusCode: 200, status(c) { this.statusCode = c; return this; }, json(b) { this.body = b; return this; } };
     await reportController.getReportForEntry({ params: { id: String(r._id) }, user: admin, query: {} }, res, (e) => { throw e; }); return res.body.data.testEntries; };
   const rows = (await entry(report)).filter((e) => e.testName === ggt.name);

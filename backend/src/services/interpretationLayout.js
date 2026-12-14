@@ -139,7 +139,9 @@ function reportNoteBlocks(section) {
         continue;
       }
       const unchangedImport = test.sourceInterpretation?.text && sameInterpretation(test.interpretation, test.sourceInterpretation.text);
-      if (!unchangedImport) add(`${prefix}Interpretation`, test.interpretation);
+      // A test added to the panel by a "panel + extras" package (GGT with
+      // LFT) is not a panel member: its own interpretation still prints.
+      if (!unchangedImport || test.reportPackageExtra) add(`${prefix}Interpretation`, test.interpretation);
     }
     return blocks;
   }

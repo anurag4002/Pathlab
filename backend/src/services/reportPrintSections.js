@@ -96,7 +96,9 @@ async function loadReportPrintTests(report) {
     if (membership.has(id)) continue;
     membership.set(id, { reportSectionKey: `panel:${panel._id}`, reportSectionName: panel.name,
       reportSectionDescription: panel.description || '', reportSectionOrder: order,
-      reportSectionCategory: panel.category || null, reportSectionRank: panel.displayOrder ?? null });
+      reportSectionCategory: panel.category || null, reportSectionRank: panel.displayOrder ?? null,
+      // Its own interpretation still prints under the panel (see interpretationLayout).
+      reportPackageExtra: true });
   }
   const billedTestIds = [...items.filter(item => item.itemType === 'Test').map(item => item.itemId), ...membership.keys(), ...packageTestIds].filter(Boolean);
   const loaded = new Set(tests.map(test => String(test._id)));
