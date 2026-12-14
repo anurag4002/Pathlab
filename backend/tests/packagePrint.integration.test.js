@@ -111,3 +111,44 @@ test('a package prints the panels it fully contains, like billing them', async (
   assert.equal(byName('SGOT (AST)')[0].sectionKey, `test:${sgot._id}`);
   void lft;
 });
+
+// "LFT + GGT": a package of one whole panel plus extra tests of the same
+// department prints the extras inside that panel's table, after its rows.
+// An extra from another department (Urine Cotinine) stays on its own.
+test('a package of one panel plus same-department extras prints the extras in that panel', async () => {
+  const bio = await TestCategory.findOne({ name: 'Biochemistry' });
+  const clin = await TestCategory.create({ name: 'Clinical Pathology' });
+  const make = (name, code, category) => Test.create({ name, code, price: 0, category: category._id, sampleType: 'Blood' });
+  const alp = await make('Alkaline Phosphatase', 'ALPX', bio);
+  const alb = await make('Serum Albumin X', 'ALBX', bio);
+  const ggt = await make('Gamma Glutamyl Transferase, GGT', 'GGTX', bio);
+  const lft = await TestPanel.create({ name: 'LFT Panel X', price: 0, tests: [alp._id, alb._id] }); // no panel category: its tests decide
+  const pkg = await TestPackage.create({ name: 'LFT GGT', price: 0, includedTests: [ggt._id, alp._id, alb._id] });
+  const make2 = async (includedTests, name) => {
+    const bundle = await TestPackage.create({ name, price: 0, includedTests });
+    const bill = await Bill.create({ billNumber: `PX-${new mongoose.Types.ObjectId()}`, patient: patient._id, totalAmount: 0, dueAmount: 0, createdBy: admin._id });
+    await BillItem.create({ billId: bill._id, price: 0, itemType: 'TestPackage', itemId: bundle._id, name });
+    const results = includedTests.map((id, i) => ({ test: id, testName: 'x', value: String(20 + i) }));
+    return Report.create({ patient: patient._id, bill: bill._id, registrationNumber: 'PX-1', uploadedBy: admin._id, entryMode: 'inhouse', results });
+  };
+  const bill = await Bill.create({ billNumber: `PX-${new mongoose.Types.ObjectId()}`, patient: patient._id, totalAmount: 0, dueAmount: 0, createdBy: admin._id });
+  await BillItem.create({ billId: bill._id, price: 0, itemType: 'TestPackage', itemId: pkg._id, name: pkg.name });
+  const report = await Report.create({ patient: patient._id, bill: bill._id, registrationNumber: 'PX-1', uploadedBy: admin._id, entryMode: 'inhouse',
+    results: [ggt, alp, alb].map((t, i) => ({ test: t._id, testName: t.name, value: String(30 + i) })) });
+  const text = textOf((await render(report, { qr: '0' })).bytes);
+  const at = text.indexOf('LFT PANEL X');
+  assert.ok(at >= 0, 'LFT prints as its panel');
+  assert.ok(text.indexOf('ALKALINE PHOSPHATASE') > at && text.indexOf('GAMMA GLUTAMYL TRANSFERASE, GGT') > text.indexOf('SERUM ALBUMIN X'), 'GGT inside the LFT table, after its rows');
+  assert.equal((text.match(/TESTVALUEUNITREFERENCE/g) || []).length, 1, 'one table');
+  const entry = async (r) => { const res = { statusCode: 200, status(c) { this.statusCode = c; return this; }, json(b) { this.body = b; return this; } };
+    await reportController.getReportForEntry({ params: { id: String(r._id) }, user: admin, query: {} }, res, (e) => { throw e; }); return res.body.data.testEntries; };
+  const rows = (await entry(report)).filter((e) => e.testName === ggt.name);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].sectionKey, `panel:${lft._id}`, 'entry screen groups GGT under LFT too');
+  // Another department's extra keeps everything as before.
+  const cot = await make('Urine Cotinine X', 'COTX', clin);
+  const mixed = await make2([ggt._id, alp._id, alb._id, cot._id], 'LFT GGT Cotinine');
+  const mixedRows = await entry(mixed);
+  assert.equal(mixedRows.find((e) => e.testName === ggt.name).sectionKey, `test:${ggt._id}`);
+  assert.equal(mixedRows.find((e) => e.testName === cot.name).sectionKey, `test:${cot._id}`);
+});

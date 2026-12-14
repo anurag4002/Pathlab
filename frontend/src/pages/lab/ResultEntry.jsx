@@ -150,7 +150,8 @@ const buildResultsPayload = (testEntries, values, remarks = {}) =>
 const isReportFinal = (status) => ['Reported', 'Signed', 'Verified', 'Completed'].includes(status);
 
 // Groups entry rows the way the printed report reads: department (lab order,
-// then category order), its panels (panel order), then its single tests.
+// then category order), its panels (panel order), then its single tests -
+// each single test in its own table, as printed (never merged into one).
 function groupEntriesForReport(testEntries, sectionSetting, deptOrder) {
   const settingOrder = (key) => sectionSetting(key).order;
   const departments = [];
@@ -159,7 +160,7 @@ function groupEntriesForReport(testEntries, sectionSetting, deptOrder) {
     let dept = departments.find((d) => d.name === deptName);
     if (!dept) { dept = { name: deptName, rank: test.sectionDepartmentRank ?? Infinity, groups: [], first: departments.length }; departments.push(dept); }
     const panel = /^(panel|package):/.test(test.sectionKey || '');
-    const groupKey = panel ? test.sectionKey : 'single';
+    const groupKey = test.sectionKey || `row:${test.resultKey}`;
     let group = dept.groups.find((g) => g.key === groupKey);
     if (!group) { group = { key: groupKey, name: panel ? test.panelName || test.packageName : '', panel, rank: test.sectionRank ?? Infinity, first: dept.groups.length, tests: [] }; dept.groups.push(group); }
     group.tests.push(test);
@@ -170,8 +171,6 @@ function groupEntriesForReport(testEntries, sectionSetting, deptOrder) {
     dept.groups.sort((a, b) => Number(!a.panel) - Number(!b.panel)
       || ((Number.isFinite(settingOrder(a.key)) && Number.isFinite(settingOrder(b.key))) ? settingOrder(a.key) - settingOrder(b.key) : 0)
       || (a.rank - b.rank) || (a.first - b.first));
-    const single = dept.groups.find((g) => !g.panel);
-    if (single) single.tests.sort((a, b) => (a.sectionRank ?? Infinity) - (b.sectionRank ?? Infinity));
   });
   return departments;
 }
@@ -1028,10 +1027,20 @@ const ResultEntry = () => {
             </div>
           )}
           {(hasInterpretation(testEntry.interpretation) || hasInterpretation(testEntry.catalogInterpretation)) && (
-            <button type="button" className="ls-pill" aria-expanded={!!openInterpretations[key]}
-              onClick={() => setOpenInterpretations(prev => ({ ...prev, [key]: !prev[key] }))}>
-              {openInterpretations[key] ? 'Hide interpretation' : 'Interpretation'}
-            </button>
+            <span className="re-interp-controls">
+              {/* Only opens/closes the text here; printing is the tick beside it. */}
+              <button type="button" className="ls-pill" aria-expanded={!!openInterpretations[key]}
+                onClick={() => setOpenInterpretations(prev => ({ ...prev, [key]: !prev[key] }))}>
+                {openInterpretations[key] ? 'Close interpretation' : 'Show interpretation'}
+              </button>
+              {/^test:/.test(testEntry.sectionKey || '') && (
+                <label className="ls-check re-interp-print" title="Untick to leave this test's interpretation off the printed report and PDF">
+                  <input type="checkbox" checked={!sectionSetting(testEntry.sectionKey).skipInterpretation} disabled={printSaving}
+                    onChange={() => toggleSection(testEntry.sectionKey, 'skipInterpretation')} />
+                  Print interpretation
+                </label>
+              )}
+            </span>
           )}
         </td>
         <td className="ls-flag">{isV2 ? (() => {
@@ -1427,6 +1436,7 @@ const ResultEntry = () => {
                                 {!group.panel && (!index || group.tests[index - 1].sectionKey !== test.sectionKey) && (
                                   <tr className="ls-test-options"><td colSpan={5}>
                                     {printOptionsFor(test.sectionKey, 'ls-print-options ls-print-options-test', <>
+                                      {check(test.sectionKey, 'newPage', 'Print from new page')}
                                       {check(test.sectionKey, 'pageBreakAfter', 'Page break after (PDF only)')}
                                       {check(test.sectionKey, 'skipInterpretation', 'Skip interpretation')}
                                     </>)}

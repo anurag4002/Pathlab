@@ -25,6 +25,38 @@ async function packagePanels(packageTestIds) {
   return assigned;
 }
 
+// A package built as "one panel + a few extra tests of the same department"
+// (LFT + GGT) prints the extras inside that panel's table, after its rows.
+// Packages spanning departments (Surgical profile: CBC + serology ...) or
+// holding several panels keep their extras as standalone tests.
+// Returns Map testId -> { panel, order }.
+async function packageExtras(packages, assigned) {
+  const extras = new Map();
+  const plans = [];
+  for (const pkg of packages || []) {
+    const ids = [...new Set((pkg.includedTests || []).map(t => String(t?._id || t)))];
+    const inPanels = [...new Map(ids.filter(id => assigned.has(id)).map(id => [String(assigned.get(id)._id), assigned.get(id)])).values()];
+    const loose = ids.filter(id => !assigned.has(id));
+    if (inPanels.length === 1 && loose.length) plans.push({ panel: inPanels[0], loose });
+  }
+  if (!plans.length) return extras;
+  const lookup = [...new Set(plans.flatMap(plan => [...plan.loose, ...(plan.panel.tests || []).map(String)]))];
+  const categoryOf = new Map((await Test.find({ _id: { $in: lookup } }).select('category').lean()).map(test => [String(test._id), test.category ? String(test.category._id || test.category) : '']));
+  for (const { panel, loose } of plans) {
+    // The panel's department: its own, else the one most of its tests share.
+    let department = panel.category ? String(panel.category._id || panel.category) : '';
+    if (!department) {
+      const counts = new Map();
+      (panel.tests || []).map(id => categoryOf.get(String(id))).filter(Boolean).forEach(id => counts.set(id, (counts.get(id) || 0) + 1));
+      department = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+    }
+    if (!department || !loose.every(id => categoryOf.get(id) === department)) continue;
+    const base = (panel.tests || []).length;
+    loose.forEach((id, index) => { if (!extras.has(id)) extras.set(id, { panel, order: base + index }); });
+  }
+  return extras;
+}
+
 // Keep the billed clinical panel together instead of giving every CBC
 // measurement its own page. Standalone catalog tests form their own sections.
 async function loadReportPrintTests(report) {
@@ -58,6 +90,13 @@ async function loadReportPrintTests(report) {
       // The panel's own department and list position, when known.
       reportSectionCategory: item.record.category || null, reportSectionRank: item.record.displayOrder ?? null
     }));
+  }
+  // Extra tests of a "panel + extras" package join that panel's table.
+  for (const [id, { panel, order }] of await packageExtras(packages, viaPackage)) {
+    if (membership.has(id)) continue;
+    membership.set(id, { reportSectionKey: `panel:${panel._id}`, reportSectionName: panel.name,
+      reportSectionDescription: panel.description || '', reportSectionOrder: order,
+      reportSectionCategory: panel.category || null, reportSectionRank: panel.displayOrder ?? null });
   }
   const billedTestIds = [...items.filter(item => item.itemType === 'Test').map(item => item.itemId), ...membership.keys(), ...packageTestIds].filter(Boolean);
   const loaded = new Set(tests.map(test => String(test._id)));
@@ -116,4 +155,4 @@ async function reportInterpretationTargets(report) {
   return targets;
 }
 
-module.exports = { packagePanels, loadReportPrintTests, reportInterpretationSections, reportInterpretationTargets };
+module.exports = { packagePanels, packageExtras, loadReportPrintTests, reportInterpretationSections, reportInterpretationTargets };

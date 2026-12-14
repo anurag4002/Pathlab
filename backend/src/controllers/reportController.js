@@ -818,8 +818,12 @@ async function getReportForEntry(req, res, next) {
     ]);
     // Package tests: the panels a package fully contains are entered (and
     // printed) as those panels; the rest as if billed one by one.
-    const viaPackage = await require('../services/reportPrintSections')
+    const printSections = require('../services/reportPrintSections');
+    const viaPackage = await printSections
       .packagePanels(packages.flatMap((pkg) => (pkg.includedTests || []).map((t) => String(t._id || t))));
+    // "Panel + extras" packages (LFT + GGT): the extras join the panel.
+    const extras = await printSections.packageExtras(packages, viaPackage);
+    const extraNames = new Map(packages.flatMap((pkg) => (pkg.includedTests || []).map((t) => [String(t._id || t), t.name])));
     // Tests of a panel billed directly come from that panel below.
     const directPanelTests = new Set(panels.flatMap((panel) => (panel.tests || []).map((t) => String(t._id || t))));
     const packagePanelDone = new Set();
@@ -829,6 +833,7 @@ async function getReportForEntry(req, res, next) {
         const id = String(t._id);
         if (directPanelTests.has(id)) return;
         const panel = viaPackage.get(id);
+        if (!panel && extras.has(id)) return; // added right after its panel below
         if (!panel) {
           allTests.push({ type: 'Test', itemId: t._id, name: t.name, packageName: pkg.name, sectionKey: `test:${t._id}` });
           return;
@@ -846,6 +851,12 @@ async function getReportForEntry(req, res, next) {
       [...new Map((panel.tests || []).map((t) => [String(t._id), t])).values()].forEach((t) => {
         allTests.push({ type: 'Test', itemId: t._id, name: t.name, panelName: panel.name, sectionKey: `panel:${panel._id}`, sectionCategory: panel.category || null, sectionRank: panel.displayOrder ?? null });
       });
+    });
+    // Extras of "panel + extras" packages, after their panel's rows.
+    [...extras.entries()].sort((a, b) => a[1].order - b[1].order).forEach(([extraId, { panel }]) => {
+      if (directPanelTests.has(extraId)) return;
+      allTests.push({ type: 'Test', itemId: extraId, name: extraNames.get(extraId) || '', panelName: panel.name,
+        sectionKey: `panel:${panel._id}`, sectionCategory: panel.category || null, sectionRank: panel.displayOrder ?? null });
     });
 
     // Get full test details

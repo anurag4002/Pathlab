@@ -884,20 +884,18 @@ function renderDocument(context, requestOptions = {}, kind = 'report') {
       const inlineStyle = { ...style, noteSize: inlineSize, noteLeading: inlineLeading, noteGap: 0,
         noteHeadingHeight: inlineLeading, noteHeadingAfter: 0, noteHeadingBefore: inlineLeading, noteTitleBefore: inlineLeading,
         notePadTop: 12.5, notePadBottom: 5, noteTopGap: 6.5, noteAfterGap: 6 };
-      // Render units: each panel on its own; consecutive standalone tests of a
-      // department share one table (with its column header) until a test that
-      // has guidance — the guidance prints under it and the next tests start a
-      // fresh table, so every group of rows carries a header.
+      // Render units: each panel, and each standalone test, is its own table
+      // with its column header and its guidance under it. Separate tests are
+      // never merged into one table (Urine Cotinine, HbA1c and GGT billed
+      // together print as three tables, not one).
       const units = [];
       for (const section of ordered) {
         const settings = settingsFor(section.key);
         const blocks = options.interpretation && !settings.skipInterpretation ? reportNoteBlocks(section) : [];
-        const last = units.at(-1);
         // Document tests (Widal, FNAC, PAP smear ...) print as their own box.
         const items = section.groups.flatMap(group => group.items);
         const documentSection = !section.panel && items.length > 0 && items.every(item => item.test?.sourceType === 'Document');
         if (documentSection) units.push({ document: true, department: section.department, sections: [section], newPage: !!settings.newPage });
-        else if (!section.panel && !settings.newPage && last && !last.panel && !last.closed && !last.document && last.department === section.department) last.sections.push(section);
         else units.push({ panel: !!section.panel, department: section.department, sections: [section], newPage: !!settings.newPage });
         const unit = units.at(-1);
         if (unit.document) unit.closed = true;

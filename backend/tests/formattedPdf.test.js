@@ -173,7 +173,7 @@ test('Labsmart parity: departments print in category order, each on its own page
   assert.ok(at('HAEMATOLOGY') < at('SEROLOGY & IMMUNOLOGY') && at('SEROLOGY & IMMUNOLOGY') < at('BIOCHEMISTRY'));
 });
 
-test('Labsmart parity: standalone tests share one table, guidance sits under its row, method in the row, blanks not dashes', async () => {
+test('standalone tests each print as their own table, guidance sits under its row, method in the row, blanks not dashes', async () => {
   const testMap = {
     creat: { _id: 'creat', name: 'Serum Creatinine', category: bio, unit: 'mg/dl', interpretation: 'CREATININE INLINE GUIDANCE' },
     urea: { _id: 'urea', name: 'Serum Urea', category: bio, unit: 'mg/dl' },
@@ -183,9 +183,8 @@ test('Labsmart parity: standalone tests share one table, guidance sits under its
   const pdf = await reportPdf({ ...context, report, testMap });
   const text = textOf(pdf);
   assert.equal(pageCount(pdf), 1);
-  // Rows after a test's guidance start a new table with its own header, so
-  // no group of results is printed without column labels.
-  assert.equal((text.match(/TESTVALUEUNITREFERENCE/g) || []).length, 2, 'a new header follows the guidance');
+  // Separate tests are never merged into one table: each has its own header.
+  assert.equal((text.match(/TESTVALUEUNITREFERENCE/g) || []).length, 3, 'one table per standalone test');
   assert.ok(text.indexOf('CREATININE INLINE GUIDANCE') < text.lastIndexOf('TESTVALUEUNITREFERENCE'));
   assert.equal((text.match(/BIOCHEMISTRY/g) || []).length, 1);
   assert.ok(text.indexOf('SERUM CREATININE') < text.indexOf('CREATININE INLINE GUIDANCE') && text.indexOf('CREATININE INLINE GUIDANCE') < text.indexOf('SERUM UREA'));

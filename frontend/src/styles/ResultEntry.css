@@ -537,3 +537,7 @@ tr.ls-row:focus-within { background: var(--color-primary-light, #eff6ff); }
 .re-stale-remove { margin-left: auto; padding: 0.1rem 0.55rem; border: 1px solid #b45309; border-radius: 999px; background: #fff; color: #92400e; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
 .re-stale-remove:hover:not(:disabled) { background: #92400e; color: #fff; }
 .re-stale-remove:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Interpretation: open/close the text here + whether it prints. */
+.re-interp-controls { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 4px; }
+.re-interp-controls .re-interp-print { font-size: 0.8rem; margin: 0; }
